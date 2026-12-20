@@ -1,0 +1,45 @@
+base_ref = "HEAD"
+max_concurrency = 4
+timeout_seconds = 300
+max_retries = 1
+agent_cmd = "claude -p {prompt} --output-format json --dangerously-skip-permissions"
+test_cmd = "pytest -q"
+
+[sandbox]
+cow_paths = [".venv", "node_modules"]
+symlink_paths = [".env"]
+
+# 定义可复用的 Agent / 模型配置档（Profile）
+[profiles.claude-sonnet]
+agent_cmd = "claude -p {prompt} --output-format json --dangerously-skip-permissions"
+parser = "claude_json"
+model = "claude-sonnet-4-5"
+
+[profiles.codex]
+agent_cmd = "codex exec --json {prompt}"
+parser = "codex_json"
+model = "o3"
+
+[profiles.aider-deepseek]
+agent_cmd = "aider --yes --no-auto-commits --message {prompt}"
+parser = "aider_text"
+model = "deepseek-chat"
+
+# 自动裁判配置（支持任意 OpenAI 兼容接口：OpenAI / OpenRouter / DeepSeek / Ollama）
+[judge]
+enabled = true
+model = "gpt-4o-mini"
+base_url = "https://api.openai.com/v1"
+api_key_env = "OPENAI_API_KEY"
+# 权重：质量分 vs 成本效率 vs 最小 Diff 扰动
+llm_weight = 0.75
+cost_weight = 0.15
+conciseness_weight = 0.10
+test_integrity_policy = "block"          # block | penalize | warn | off
+allow_new_tests_in_existing_files = true # 设为 false 时，往现有测试文件追加测试也会触发 WARNING
+
+# Best-of-N 任务：指定 candidates 后自动展开为 3 个隔离沙箱并发竞速
+[[tasks]]
+id = "fix-auth-cache"
+prompt = "Fix the token expiration race condition in auth/cache.py and add unit tests."
+candidates = ["claude-sonnet", "codex", "aider-deepseek"]

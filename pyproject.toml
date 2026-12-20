@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "grove"
+version = "0.2.0"
+description = "Deterministic git-worktree sandbox and test-gate MCP server for coding agents."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+grove-mcp = "grove.mcp_server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/grove"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
